@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111114">
+    <meta name="description" content="VIBELLO — share your vibe, connect your world.">
+    <title>VIBELLO — Share your vibe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #111114;
+            --panel: #19191e;
+            --line: #2b2b33;
+            --muted: #9c9ba6;
+            --text: #f8f7fb;
+            --purple: #a78bfa;
+            --pink: #f472b6;
+        }
+        * { box-sizing: border-box; }
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font: 14px "DM Sans", sans-serif;
+        }
+        button, input { font: inherit; }
+        button { color: inherit; }
+        button:focus-visible, a:focus-visible, input:focus-visible {
+            outline: 2px solid #c4b5fd;
+            outline-offset: 3px;
+        }
+        [hidden] { display: none !important; }
+        .auth-shell {
+            display: grid;
+            min-height: 100vh;
+            grid-template-columns: minmax(0, 1fr) minmax(400px, .85fr);
+        }
+        .story-panel {
+            position: relative;
+            display: flex;
+            min-height: 100vh;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            padding: 38px clamp(28px, 6vw, 88px);
+            background:
+                radial-gradient(ellipse at 74% 21%, rgba(244, 114, 182, .28), transparent 34%),
+                radial-gradient(ellipse at 19% 73%, rgba(124, 58, 237, .42), transparent 42%),
+                linear-gradient(145deg, #21172d 0%, #17141e 48%, #121216 100%);
+        }
+        .story-panel::before, .story-panel::after {
+            position: absolute;
+            z-index: 0;
+            width: 280px;
+            height: 480px;
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 48px;
+            content: "";
+            transform: rotate(28deg);
+        }
+        .story-panel::before { top: 16%; right: 7%; }
+        .story-panel::after { top: 24%; right: 20%; width: 220px; height: 390px; border-color: rgba(255,255,255,.07); }
+        .brand, .story-copy, .story-foot { position: relative; z-index: 1; }
+        .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--text); text-decoration: none; }
+        .brand-mark {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            border-radius: 13px;
+            background: linear-gradient(140deg, #8b5cf6, #ec4899);
+            font: 800 18px Manrope, sans-serif;
+        }
+        .brand-name { font: 800 17px Manrope, sans-serif; letter-spacing: .07em; }
+        .story-copy { max-width: 590px; margin: auto 0; padding: 60px 0; }
+        .eyebrow {
+            color: #d3c4ff;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .17em;
+            text-transform: uppercase;
+        }
+        .story-copy h1 {
+            max-width: 590px;
+            margin: 17px 0 18px;
+            font: 800 clamp(42px, 5.4vw, 76px)/1.02 Manrope, sans-serif;
+            letter-spacing: -.06em;
+        }
+        .gradient-text {
+            background: linear-gradient(115deg, #c4b5fd, #f9a8d4 80%);
+            background-clip: text;
+            color: transparent;
+        }
+        .story-copy p { max-width: 440px; margin: 0; color: #c1bdca; font-size: 16px; line-height: 1.75; }
+        .story-card {
+            display: flex;
+            width: min(390px, 100%);
+            align-items: center;
+            gap: 14px;
+            margin-top: 37px;
+            border: 1px solid rgba(255,255,255,.14);
+            border-radius: 16px;
+            background: rgba(20,18,26,.55);
+            padding: 14px;
+            backdrop-filter: blur(14px);
+        }
+        .avatar-stack { display: flex; padding-left: 4px; }
+        .avatar-stack span {
+            display: grid;
+            width: 35px;
+            height: 35px;
+            margin-left: -5px;
+            place-items: center;
+            border: 2px solid #221b2c;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #8b5cf6, #ec4899);
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .avatar-stack span:nth-child(2) { background: linear-gradient(145deg, #fb7185, #f59e0b); }
+        .avatar-stack span:nth-child(3) { background: linear-gradient(145deg, #14b8a6, #6366f1); }
+        .story-card strong, .story-card small { display: block; }
+        .story-card strong { font-size: 12px; }
+        .story-card small { margin-top: 3px; color: #b7b1c2; font-size: 11px; }
+        .story-foot { color: #928c9e; font-size: 11px; }
+        .auth-side {
+            display: grid;
+            min-height: 100vh;
+            place-items: center;
+            padding: 28px;
+            background: #141417;
+        }
+        .auth-card { width: min(100%, 410px); }
+        .mobile-brand { display: none; margin-bottom: 38px; }
+        .auth-card h2 { margin: 0 0 9px; font: 800 30px Manrope, sans-serif; letter-spacing: -.04em; }
+        .auth-subtitle { margin: 0 0 28px; color: var(--muted); line-height: 1.6; }
+        .field { margin: 0 0 16px; }
+        .field label { display: block; margin: 0 0 8px; color: #e9e7ee; font-size: 12px; font-weight: 600; }
+        .input-wrap { position: relative; }
+        .field input {
+            width: 100%;
+            height: 48px;
+            border: 1px solid #37363f;
+            border-radius: 10px;
+            background: #1b1b20;
+            color: var(--text);
+            padding: 0 14px;
+            transition: border-color .15s, box-shadow .15s;
+        }
+        .field input::placeholder { color: #777681; }
+        .field input:focus { border-color: #9b7cf1; outline: 0; box-shadow: 0 0 0 3px rgba(167,139,250,.13); }
+        .input-wrap input { padding-right: 68px; }
+        .password-toggle {
+            position: absolute;
+            top: 0;
+            right: 8px;
+            height: 48px;
+            border: 0;
+            background: transparent;
+            color: #c7c3d0;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .form-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 19px; }
+        .remember { display: inline-flex; align-items: center; gap: 8px; color: #bbb8c3; font-size: 12px; }
+        .remember input { accent-color: #a78bfa; }
+        .text-button {
+            border: 0;
+            background: transparent;
+            color: #c4b5fd;
+            padding: 0;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .text-button:hover { color: #e9d5ff; }
+        .primary-button, .google-button {
+            display: flex;
+            width: 100%;
+            min-height: 48px;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: filter .15s, transform .15s, background .15s;
+        }
+        .primary-button { border: 0; background: linear-gradient(110deg, #8b5cf6, #d946a7); }
+        .primary-button:hover:not(:disabled) { filter: brightness(1.1); }
+        .primary-button:active:not(:disabled), .google-button:active { transform: translateY(1px); }
+        .primary-button:disabled { cursor: wait; opacity: .7; }
+        .google-button { border: 1px solid #393840; background: #1b1b20; }
+        .google-button:hover { background: #25242a; }
+        .google-g { color: #fff; font: 700 17px Arial, sans-serif; }
+        .divider { display: flex; align-items: center; gap: 13px; margin: 21px 0; color: #777681; font-size: 11px; }
+        .divider::before, .divider::after { height: 1px; flex: 1; background: #302f36; content: ""; }
+        .switch-copy { margin: 23px 0 0; color: #a9a6b1; text-align: center; font-size: 12px; }
+        .switch-copy button { margin-left: 4px; }
+        .notice { margin: 0 0 17px; border: 1px solid #5b4427; border-radius: 9px; background: #302516; color: #f5d6a5; padding: 11px 12px; font-size: 12px; line-height: 1.5; }
+        .notice.error { border-color: #67343f; background: #301b21; color: #ffc1cc; }
+        .notice.success { border-color: #315b47; background: #192b22; color: #b7f5d0; }
+        .back-link { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 24px; color: #c4b5fd; text-decoration: none; font-size: 12px; font-weight: 700; }
+        .legal { margin: 24px 0 0; color: #777681; text-align: center; font-size: 10px; line-height: 1.6; }
+        .legal a { color: #aaa5b7; }
+        .app-view { min-height: 100vh; background: #101013; }
+        .app-header {
+            position: sticky;
+            z-index: 4;
+            top: 0;
+            display: flex;
+            height: 64px;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #29282f;
+            background: rgba(16,16,19,.9);
+            padding: 0 max(22px, calc((100% - 1120px)/2));
+            backdrop-filter: blur(16px);
+        }
+        .app-header-actions { display: flex; align-items: center; gap: 14px; }
+        .user-pill { max-width: 200px; overflow: hidden; color: #b9b6c1; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+        .signout-button { border: 1px solid #3b3943; border-radius: 8px; background: #1c1b21; padding: 8px 12px; cursor: pointer; font-size: 11px; font-weight: 700; }
+        .feed-shell { width: min(100% - 30px, 1000px); margin: 0 auto; padding: 24px 0 60px; }
+        .feed-tabs { display: flex; justify-content: center; gap: 26px; border-bottom: 1px solid #2a2930; }
+        .feed-tab { position: relative; border: 0; background: transparent; color: #9996a1; padding: 0 4px 15px; cursor: pointer; font-size: 13px; font-weight: 700; }
+        .feed-tab.active { color: #fff; }
+        .feed-tab.active::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; background: linear-gradient(90deg, #8b5cf6, #ec4899); content: ""; }
+        .feed-content { display: grid; min-height: 610px; grid-template-columns: minmax(0, 1fr) 270px; gap: 26px; padding-top: 24px; }
+        .video-card {
+            position: relative;
+            display: flex;
+            min-height: 560px;
+            align-items: flex-end;
+            overflow: hidden;
+            border: 1px solid #312d37;
+            border-radius: 18px;
+            background:
+                linear-gradient(0deg, rgba(10,9,13,.9) 0%, rgba(10,9,13,.08) 54%, rgba(10,9,13,.12) 100%),
+                radial-gradient(ellipse at 57% 33%, rgba(244,114,182,.85), transparent 13%),
+                radial-gradient(ellipse at 51% 47%, rgba(139,92,246,.85), transparent 34%),
+                linear-gradient(145deg, #38264c, #11151f 60%, #321b34);
+        }
+        .video-card::before {
+            position: absolute;
+            top: 16%;
+            left: 50%;
+            width: 190px;
+            height: 300px;
+            border: 1px solid rgba(255,255,255,.25);
+            border-radius: 90px 90px 42px 42px;
+            background: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.02));
+            box-shadow: 0 0 100px rgba(204,144,255,.23);
+            content: "";
+            transform: translateX(-50%) rotate(-7deg);
+        }
+        .video-card[data-scene="2"] { background: linear-gradient(0deg, rgba(10,9,13,.9), transparent 60%), radial-gradient(ellipse at 68% 30%, #f5b856, transparent 17%), radial-gradient(ellipse at 42% 52%, #e95f9b, transparent 35%), linear-gradient(145deg,#543048,#1d2238 70%); }
+        .video-card[data-scene="3"] { background: linear-gradient(0deg, rgba(10,9,13,.9), transparent 60%), radial-gradient(ellipse at 49% 35%, #5eead4, transparent 17%), radial-gradient(ellipse at 52% 56%, #4f46e5, transparent 38%), linear-gradient(145deg,#102c39,#1c1640 70%); }
+        .video-card::after {
+            position: absolute;
+            top: 21%;
+            left: calc(50% - 18px);
+            width: 36px;
+            height: 36px;
+            border: 1px solid rgba(255,255,255,.4);
+            border-radius: 50%;
+            background: rgba(12,10,16,.22);
+            content: "▶";
+            color: white;
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+            padding-left: 2px;
+        }
+        .video-copy { position: relative; z-index: 1; max-width: 80%; padding: 28px; }
+        .video-copy .handle { margin-bottom: 8px; font-weight: 700; }
+        .video-copy p { margin: 0; color: #e3e0e9; line-height: 1.55; }
+        .video-copy .tags { margin-top: 12px; color: #dbc8ff; font-size: 12px; }
+        .video-actions { position: absolute; z-index: 2; right: 17px; bottom: 28px; display: grid; gap: 19px; }
+        .video-action { display: grid; justify-items: center; gap: 4px; border: 0; background: transparent; cursor: pointer; }
+        .action-icon { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgba(255,255,255,.19); border-radius: 50%; background: rgba(19,17,24,.42); font-size: 17px; }
+        .video-action span:last-child { color: #e1dee6; font-size: 10px; }
+        .video-action.liked .action-icon { color: #fb7185; }
+        .feed-aside { align-self: start; border: 1px solid #2c2b33; border-radius: 14px; background: #18181d; padding: 18px; }
+        .feed-aside h3 { margin: 0 0 10px; font: 700 13px Manrope, sans-serif; }
+        .feed-aside p { margin: 0; color: #a5a2ad; font-size: 12px; line-height: 1.65; }
+        .feed-aside .setup-tip { margin-top: 14px; border-top: 1px solid #2c2b33; padding-top: 13px; color: #c4b5fd; }
+        .feed-empty { padding: 50px 18px; color: #aaa6b4; text-align: center; }
+        .feed-empty strong { display: block; margin-bottom: 8px; color: white; }
+        @media (max-width: 820px) {
+            .auth-shell { grid-template-columns: 1fr; }
+            .story-panel { display: none; }
+            .auth-side { min-height: 100vh; padding: 32px 22px; }
+            .auth-card { max-width: 420px; }
+            .mobile-brand { display: inline-flex; }
+            .feed-content { grid-template-columns: 1fr; }
+            .feed-aside { display: none; }
+            .video-card { min-height: min(72vh, 650px); }
+        }
+        @media (max-width: 480px) {
+            .auth-side { align-items: start; padding-top: 48px; }
+            .mobile-brand { margin-bottom: 44px; }
+            .auth-card h2 { font-size: 27px; }
+            .feed-shell { width: 100%; padding-top: 16px; }
+            .feed-tabs { gap: 20px; }
+            .video-card { min-height: calc(100dvh - 145px); border-right: 0; border-left: 0; border-radius: 0; }
+            .video-copy { max-width: 84%; padding: 20px; }
+            .video-actions { right: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <main id="authView" class="auth-shell">
+        <section class="story-panel" aria-label="About VIBELLO">
+            <a class="brand" href="index.html" aria-label="VIBELLO home">
+                <span class="brand-mark">V</span><span class="brand-name">VIBELLO</span>
+            </a>
+            <div class="story-copy">
+                <div class="eyebrow">Your people. Your moments.</div>
+                <h1>Find your next <span class="gradient-text">favorite vibe.</span></h1>
+                <p>Make a little space for the things you love. Discover creators, share your moments, and find your people.</p>
+                <div class="story-card">
+                    <div class="avatar-stack" aria-hidden="true"><span>J</span><span>M</span><span>A</span></div>
+                    <div><strong>A new corner of your world</strong><small>Good videos, good people, good vibes.</small></div>
+                </div>
+            </div>
+            <div class="story-foot">© 2026 VIBELLO · Share your vibe, connect your world.</div>
+        </section>
+
+        <section class="auth-side">
+            <div class="auth-card">
+                <a class="brand mobile-brand" href="index.html" aria-label="VIBELLO home">
+                    <span class="brand-mark">V</span><span class="brand-name">VIBELLO</span>
+                </a>
+                <div id="authNotice" class="notice" role="status">Setup needed: add your Firebase web app settings to firebase-config.js to enable sign-in.</div>
+
+                <section id="loginPanel">
+                    <h2>Welcome back</h2>
+                    <p class="auth-subtitle">Sign in and get back to the good stuff.</p>
+                    <form id="loginForm">
+                        <div class="field">
+                            <label for="loginEmail">Email address</label>
+                            <input id="loginEmail" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+                        </div>
+                        <div class="field">
+                            <label for="loginPassword">Password</label>
+                            <div class="input-wrap">
+                                <input id="loginPassword" type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required minlength="6">
+                                <button class="password-toggle" type="button" data-toggle-password="loginPassword" aria-label="Show password">Show</button>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <label class="remember"><input id="rememberMe" type="checkbox" checked> Keep me signed in</label>
+                            <button class="text-button" type="button" data-view="reset">Forgot password?</button>
+                        </div>
+                        <button class="primary-button" type="submit">Sign in</button>
+                    </form>
+                    <div class="divider">OR CONTINUE WITH</div>
+                    <button class="google-button" type="button" data-google-sign-in><span class="google-g" aria-hidden="true">G</span> Continue with Google</button>
+                    <p class="switch-copy">New to VIBELLO? <button class="text-button" type="button" data-view="signup">Create an account</button></p>
+                </section>
+
+                <section id="signupPanel" hidden>
+                    <button class="back-link" type="button" data-view="login">← Back to sign in</button>
+                    <h2>Create your account</h2>
+                    <p class="auth-subtitle">A good vibe starts with a name.</p>
+                    <form id="signupForm">
+                        <div class="field">
+                            <label for="signupName">Your name</label>
+                            <input id="signupName" type="text" name="name" autocomplete="name" placeholder="What should we call you?" required maxlength="60">
+                        </div>
+                        <div class="field">
+                            <label for="signupEmail">Email address</label>
+                            <input id="signupEmail" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+                        </div>
+                        <div class="field">
+                            <label for="signupPassword">Create a password</label>
+                            <div class="input-wrap">
+                                <input id="signupPassword" type="password" name="password" autocomplete="new-password" placeholder="At least 6 characters" required minlength="6">
+                                <button class="password-toggle" type="button" data-toggle-password="signupPassword" aria-label="Show password">Show</button>
+                            </div>
+                        </div>
+                        <button class="primary-button" type="submit">Create account</button>
+                    </form>
+                    <div class="divider">OR</div>
+                    <button class="google-button" type="button" data-google-sign-in><span class="google-g" aria-hidden="true">G</span> Sign up with Google</button>
+                    <p class="legal">Your account is protected by Firebase Authentication.</p>
+                </section>
+
+                <section id="resetPanel" hidden>
+                    <button class="back-link" type="button" data-view="login">← Back to sign in</button>
+                    <h2>Reset your password</h2>
+                    <p class="auth-subtitle">We’ll email you a secure link to choose a new password.</p>
+                    <form id="resetForm">
+                        <div class="field">
+                            <label for="resetEmail">Email address</label>
+                            <input id="resetEmail" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+                        </div>
+                        <button class="primary-button" type="submit">Send reset link</button>
+                    </form>
+                </section>
+
+                <p class="legal" id="loginLegal">Your account is protected by Firebase Authentication.</p>
+            </div>
+        </section>
+    </main>
+
+    <main id="appView" class="app-view" hidden>
+        <header class="app-header">
+            <a class="brand" href="index.html" aria-label="VIBELLO home">
+                <span class="brand-mark">V</span><span class="brand-name">VIBELLO</span>
+            </a>
+            <div class="app-header-actions">
+                <span class="user-pill" id="userLabel"></span>
+                <button class="signout-button" id="signOutButton" type="button">Sign out</button>
+            </div>
+        </header>
+        <div class="feed-shell">
+            <div id="appNotice" class="notice error" role="status" hidden></div>
+            <nav class="feed-tabs" aria-label="Video feed">
+                <button class="feed-tab active" type="button" data-feed="For you">For you</button>
+                <button class="feed-tab" type="button" data-feed="Following">Following</button>
+                <button class="feed-tab" type="button" data-feed="Discover">Discover</button>
+            </nav>
+            <div class="feed-content">
+                <section id="feedPosts" aria-label="VIBELLO videos"></section>
+                <aside class="feed-aside">
+                    <h3>Welcome to your feed</h3>
+                    <p>This starter feed is ready for your videos. Your account is active and you can return any time by signing in.</p>
+                    <p class="setup-tip">Like a post, switch feeds, or sign out using the controls.</p>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            browserLocalPersistence,
+            browserSessionPersistence,
+            createUserWithEmailAndPassword,
+            getAuth,
+            GoogleAuthProvider,
+            onAuthStateChanged,
+            sendPasswordResetEmail,
+            setPersistence,
+            signInWithEmailAndPassword,
+            signInWithPopup,
+            signOut,
+            updateProfile,
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        const config = window.VIBELLO_FIREBASE_CONFIG;
+        const authView = document.querySelector("#authView");
+        const appView = document.querySelector("#appView");
+        const authNotice = document.querySelector("#authNotice");
+        const panels = {
+            login: document.querySelector("#loginPanel"),
+            signup: document.querySelector("#signupPanel"),
+            reset: document.querySelector("#resetPanel"),
+        };
+        const posts = [
+            { handle: "@vibello", caption: "A little color for your scroll. What’s your vibe today?", tags: "#vibello #goodvibes", scene: 1 },
+            { handle: "@mila.makes", caption: "Taking the long way home and finding the best light ✨", tags: "#littlemoments #today", scene: 2 },
+            { handle: "@alex.creates", caption: "A reminder to make something just because it makes you happy.", tags: "#create #yourvibe", scene: 3 },
+        ];
+        let auth = null;
+        let activePanel = "login";
+
+        function setNotice(message, type = "info") {
+            authNotice.textContent = message;
+            authNotice.className = `notice${type === "error" ? " error" : type === "success" ? " success" : ""}`;
+            authNotice.hidden = !message;
+        }
+
+        function setAppNotice(message) {
+            const notice = document.querySelector("#appNotice");
+            notice.textContent = message;
+            notice.hidden = !message;
+        }
+
+        function showPanel(name, clearNotice = true) {
+            activePanel = name;
+            Object.entries(panels).forEach(([key, panel]) => {
+                panel.hidden = key !== name;
+            });
+            document.querySelector("#loginLegal").hidden = name !== "login";
+            if (clearNotice) setNotice("");
+        }
+
+        function displayError(error) {
+            const messages = {
+                "auth/email-already-in-use": "There’s already an account with this email. Try signing in instead.",
+                "auth/invalid-email": "Enter a valid email address and try again.",
+                "auth/invalid-credential": "That email and password combination doesn’t match. Try again.",
+                "auth/user-disabled": "This account has been disabled. Contact support for help.",
+                "auth/user-not-found": "We couldn’t find an account with that email.",
+                "auth/wrong-password": "That email and password combination doesn’t match. Try again.",
+                "auth/weak-password": "Choose a password with at least 6 characters.",
+                "auth/popup-closed-by-user": "The Google sign-in window was closed before finishing.",
+                "auth/popup-blocked": "Your browser blocked the sign-in window. Allow pop-ups and try again.",
+                "auth/too-many-requests": "Too many attempts. Wait a little and try again.",
+                "auth/network-request-failed": "Network problem. Check your connection and try again.",
+                "auth/unauthorized-domain": "This website domain isn’t authorized in your Firebase project.",
+            };
+            const message = messages[error.code] || "We couldn’t complete that request. Please try again.";
+            if (appView.hidden) setNotice(message, "error");
+            else setAppNotice(message);
+            console.error("Firebase Authentication error:", error.code, error.message);
+        }
+
+        function renderFeed(user) {
+            document.querySelector("#userLabel").textContent = user.displayName || user.email || "Your account";
+            const feedPosts = document.querySelector("#feedPosts");
+            feedPosts.replaceChildren();
+            posts.forEach((post, index) => {
+                const card = document.createElement("article");
+                card.className = "video-card";
+                card.dataset.scene = String(post.scene);
+                card.innerHTML = `
+                    <div class="video-copy">
+                        <div class="handle">${post.handle}</div>
+                        <p>${post.caption}</p>
+                        <div class="tags">${post.tags}</div>
+                    </div>
+                    <div class="video-actions">
+                        <button class="video-action like-button" type="button" aria-label="Like video">
+                            <span class="action-icon" aria-hidden="true">♥</span><span>0</span>
+                        </button>
+                        <button class="video-action comment-button" type="button" aria-label="View comments">
+                            <span class="action-icon" aria-hidden="true">◌</span><span>Comment</span>
+                        </button>
+                        <button class="video-action share-button" type="button" aria-label="Share video">
+                            <span class="action-icon" aria-hidden="true">↗</span><span>Share</span>
+                        </button>
+                    </div>`;
+                card.querySelector(".like-button").addEventListener("click", (event) => {
+                    const button = event.currentTarget;
+                    const liked = button.classList.toggle("liked");
+                    button.querySelector("span:last-child").textContent = liked ? "1" : "0";
+                    button.setAttribute("aria-label", liked ? "Unlike video" : "Like video");
+                });
+                card.querySelector(".comment-button").addEventListener("click", () => {
+                    window.alert("Comments are coming soon.");
+                });
+                card.querySelector(".share-button").addEventListener("click", async () => {
+                    try {
+                        await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname} #${index + 1}`);
+                        card.querySelector(".share-button span:last-child").textContent = "Copied!";
+                    } catch (error) {
+                        setAppNotice("Sharing isn’t available in this browser.");
+                    }
+                });
+                feedPosts.append(card);
+            });
+        }
+
+        function showConfiguredApp(user) {
+            authView.hidden = true;
+            appView.hidden = false;
+            setNotice("");
+            setAppNotice("");
+            renderFeed(user);
+        }
+
+        function ensureConfigured() {
+            if (!auth) {
+                setNotice("Firebase isn’t configured yet. Add your Firebase web app settings to firebase-config.js and enable Email/Password and Google sign-in in Firebase Console.", "error");
+                return false;
+            }
+            return true;
+        }
+
+        document.querySelectorAll("[data-view]").forEach((button) => {
+            button.addEventListener("click", () => showPanel(button.dataset.view));
+        });
+        document.querySelectorAll("[data-toggle-password]").forEach((button) => {
+            button.addEventListener("click", () => {
+                const input = document.getElementById(button.dataset.togglePassword);
+                const reveal = input.type === "password";
+                input.type = reveal ? "text" : "password";
+                button.textContent = reveal ? "Hide" : "Show";
+                button.setAttribute("aria-label", `${reveal ? "Hide" : "Show"} password`);
+            });
+        });
+        document.querySelectorAll("[data-google-sign-in]").forEach((button) => {
+            button.addEventListener("click", async () => {
+                if (!ensureConfigured()) return;
+                try {
+                    await signInWithPopup(auth, new GoogleAuthProvider());
+                } catch (error) {
+                    displayError(error);
+                }
+            });
+        });
+        document.querySelector("#loginForm").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            if (!ensureConfigured()) return;
+            const button = event.currentTarget.querySelector('[type="submit"]');
+            button.disabled = true;
+            try {
+                const persistence = document.querySelector("#rememberMe").checked ? browserLocalPersistence : browserSessionPersistence;
+                await setPersistence(auth, persistence);
+                const form = event.currentTarget;
+                await signInWithEmailAndPassword(auth, form.elements.namedItem("email").value.trim(), form.elements.namedItem("password").value);
+            } catch (error) {
+                displayError(error);
+            } finally {
+                button.disabled = false;
+            }
+        });
+        document.querySelector("#signupForm").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            if (!ensureConfigured()) return;
+            const form = event.currentTarget;
+            const button = form.querySelector('[type="submit"]');
+            button.disabled = true;
+            try {
+                const credential = await createUserWithEmailAndPassword(auth, form.elements.namedItem("email").value.trim(), form.elements.namedItem("password").value);
+                await updateProfile(credential.user, { displayName: form.elements.namedItem("name").value.trim() });
+                document.querySelector("#userLabel").textContent = credential.user.displayName || credential.user.email || "Your account";
+            } catch (error) {
+                displayError(error);
+            } finally {
+                button.disabled = false;
+            }
+        });
+        document.querySelector("#resetForm").addEventListener("submit", async (event) => {
+            event.preventDefault();
+            if (!ensureConfigured()) return;
+            const button = event.currentTarget.querySelector('[type="submit"]');
+            button.disabled = true;
+            try {
+                await sendPasswordResetEmail(auth, event.currentTarget.elements.namedItem("email").value.trim());
+                setNotice("If there’s an account for that email, a password reset link is on its way.", "success");
+            } catch (error) {
+                displayError(error);
+            } finally {
+                button.disabled = false;
+            }
+        });
+        document.querySelector("#signOutButton").addEventListener("click", async () => {
+            try {
+                await signOut(auth);
+            } catch (error) {
+                console.error("Firebase sign out failed:", error);
+                setAppNotice("Unable to sign out right now. Please try again.");
+            }
+        });
+        document.querySelectorAll("[data-feed]").forEach((button) => {
+            button.addEventListener("click", () => {
+                document.querySelectorAll("[data-feed]").forEach((tab) => tab.classList.toggle("active", tab === button));
+                if (button.dataset.feed === "Following") {
+                    document.querySelector("#feedPosts").innerHTML = '<div class="feed-empty"><strong>Your Following feed is ready.</strong>Follow creators to see their videos here.</div>';
+                } else {
+                    renderFeed(auth.currentUser);
+                }
+            });
+        });
+
+        const requiredConfig = ["apiKey", "authDomain", "projectId", "appId"];
+        if (config && requiredConfig.every((key) => typeof config[key] === "string" && config[key].trim())) {
+            try {
+                setNotice("");
+                const app = initializeApp(config);
+                auth = getAuth(app);
+                onAuthStateChanged(auth, (user) => {
+                    if (user) showConfiguredApp(user);
+                    else {
+                        appView.hidden = true;
+                        authView.hidden = false;
+                    }
+                }, (error) => displayError(error));
+            } catch (error) {
+                console.error("Could not initialize Firebase:", error);
+                setNotice("Firebase settings are invalid. Check firebase-config.js and try again.", "error");
+            }
+        } else {
+            setNotice("Setup needed: add your Firebase web app settings to firebase-config.js, then enable Email/Password and Google sign-in in Firebase Console.");
+        }
+    </script>
+    <script src="firebase-config.js"></script>
+</body>
+</html>

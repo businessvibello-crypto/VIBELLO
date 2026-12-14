@@ -112,6 +112,7 @@
         }
 
         .get-link-btn {
+            display: inline-block;
             margin-top: 42px;
             background: linear-gradient(135deg, #7B2FFD, #FF4D79);
             color: white;
@@ -122,6 +123,7 @@
             font-size: 18px;
             cursor: pointer;
             box-shadow: 0 16px 38px rgba(123, 47, 253, 0.38);
+            text-decoration: none;
         }
 
         .builder-link {
@@ -135,29 +137,6 @@
 
         .builder-link:hover {
             color: #ffffff;
-        }
-
-        .message-box {
-            display: none;
-            margin-top: 32px;
-            background: #20202D;
-            border: 1px solid #2A2A38;
-            border-radius: 24px;
-            padding: 38px;
-            max-width: 700px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-
-        .message-box p {
-            color: #C9C9D8;
-            font-size: 17px;
-            margin-bottom: 15px;
-        }
-
-        .message-box .strong {
-            color: #ffffff;
-            font-weight: 800;
         }
 
         section {
@@ -268,6 +247,7 @@
             <div class="nav-logo">VIBELLO</div>
             <div class="owner">Owner: Lewis</div>
             <div class="nav-links">
+                <a href="app.html">Open VIBELLO</a>
                 <a href="builder.html">App Builder</a>
                 <a href="#test">Test VIBELLO</a>
                 <a href="#people">Our Team</a>
@@ -283,17 +263,8 @@
             <p class="tagline">Share Your Vibe, Connect Your World</p>
             <p>Thank you so much for coming! This is the home of VIBELLO. I’m Lewis, the owner, and we are building something huge together. We are so happy to have you here with us at the very beginning!</p>
 
-            <button class="get-link-btn" onclick="showMessage()">GET THE VIBELLO LINK</button>
+            <a class="get-link-btn" href="app.html">OPEN VIBELLO</a>
             <div><a class="builder-link" href="builder.html">Try the AI App Builder →</a></div>
-
-            <div class="message-box" id="messageBox">
-                <p class="strong">You cannot get the VIBELLO link right now.</p>
-                <p>To receive the official VIBELLO app test link, you must be the one chosen by our group.</p>
-                <p>Please go back to our Instagram group chat.</p>
-                <p>Everyone should talk, discuss, and vote for the specific person who should test our official VIBELLO app.</p>
-                <p>The person chosen will get full access to VIBELLO.</p>
-                <p>They must tell us everything that is not working, and everything that needs to be fixed inside VIBELLO.</p>
-            </div>
         </div>
 
         <!-- HOW IT WORKS -->
@@ -373,12 +344,6 @@
         <p>VIBELLO © 2026</p>
         <div class="footer-owner">Owned & Founded by Lewis 👑💜</div>
     </footer>
-
-    <script>
-        function showMessage() {
-            document.getElementById("messageBox").style.display = "block";
-        }
-    </script>
 
 </body>
 </html>
