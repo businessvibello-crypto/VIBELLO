@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111114">
+    <title>VIBELLO Studio — AI Mobile App Builder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #111114;
+            --panel: #19191e;
+            --panel-raised: #202026;
+            --line: #2b2b33;
+            --muted: #92929e;
+            --text: #f4f3f8;
+            --purple: #a78bfa;
+            --pink: #f472b6;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-width: 320px;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font: 14px "DM Sans", sans-serif;
+        }
+        button, textarea { font: inherit; }
+        button { color: inherit; }
+        .shell { display: flex; min-height: 100vh; }
+        .sidebar {
+            width: 248px;
+            flex: 0 0 248px;
+            display: flex;
+            flex-direction: column;
+            padding: 22px 16px;
+            border-right: 1px solid var(--line);
+            background: #151518;
+        }
+        .brand-row { display: flex; align-items: center; gap: 10px; padding: 0 7px 30px; }
+        .brand-mark {
+            display: grid;
+            width: 34px;
+            height: 34px;
+            place-items: center;
+            border-radius: 11px;
+            background: linear-gradient(140deg, #8b5cf6, #ec4899);
+            font: 800 17px Manrope, sans-serif;
+        }
+        .brand-name { font: 800 16px Manrope, sans-serif; letter-spacing: .03em; }
+        .workspace-label {
+            padding: 0 10px 10px;
+            color: #777782;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+        .new-project, .project-link, .back-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: #c8c7d0;
+            padding: 10px;
+            text-align: left;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .new-project { margin-bottom: 20px; border: 1px solid var(--line); background: #1c1c21; }
+        .new-project:hover, .project-link:hover, .back-link:hover { background: #24242b; }
+        .project-link.active { background: #2a2438; color: #decfff; }
+        .side-spacer { flex: 1; }
+        .help-card { border: 1px solid var(--line); border-radius: 12px; padding: 13px; color: var(--muted); line-height: 1.55; }
+        .help-card strong { display: block; margin-bottom: 4px; color: #e6e3ec; font-size: 12px; }
+        .main { flex: 1; min-width: 0; }
+        .topbar {
+            display: flex;
+            height: 66px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            border-bottom: 1px solid var(--line);
+            padding: 0 28px;
+        }
+        .breadcrumbs { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+        .breadcrumbs strong { color: var(--text); font-weight: 600; }
+        .top-actions { display: flex; align-items: center; gap: 9px; }
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 36px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: #1c1c21;
+            padding: 0 13px;
+            cursor: pointer;
+            transition: background .15s, transform .15s;
+        }
+        .button:hover { background: #292831; }
+        .button:active { transform: translateY(1px); }
+        .button:disabled { opacity: .6; cursor: wait; }
+        .button.primary {
+            border: 0;
+            background: linear-gradient(120deg, #8b5cf6, #c054db);
+            color: white;
+            font-weight: 700;
+        }
+        .button.primary:hover { filter: brightness(1.09); }
+        .topbar .back-link { width: auto; padding: 8px 10px; }
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(330px, .92fr) minmax(370px, 1.08fr);
+            gap: 30px;
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 42px 32px 55px;
+        }
+        .build-column { max-width: 510px; padding-top: 40px; }
+        .eyebrow {
+            color: #c7b4ff;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+        }
+        h1 { margin: 13px 0 12px; font: 800 clamp(30px, 3.2vw, 42px)/1.12 Manrope, sans-serif; letter-spacing: -.04em; }
+        .intro { max-width: 430px; margin: 0; color: #a4a2ae; font-size: 15px; line-height: 1.7; }
+        .prompt-label { display: flex; align-items: center; justify-content: space-between; margin: 33px 0 9px; color: #e9e7ee; font-weight: 600; }
+        .prompt-label span:last-child { color: #777681; font-size: 11px; font-weight: 400; }
+        .prompt-wrap { border: 1px solid #383540; border-radius: 14px; background: #1a191f; padding: 14px; transition: border-color .2s, box-shadow .2s; }
+        .prompt-wrap:focus-within { border-color: #9c79f5; box-shadow: 0 0 0 3px #8b5cf622; }
+        textarea {
+            display: block;
+            width: 100%;
+            min-height: 150px;
+            resize: vertical;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.65;
+        }
+        textarea::placeholder { color: #777580; }
+        .prompt-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 12px; }
+        .prompt-hint { color: #7f7d88; font-size: 11px; }
+        .examples { margin-top: 23px; }
+        .examples-title { margin-bottom: 10px; color: #9997a2; font-size: 12px; }
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chip { border: 1px solid var(--line); border-radius: 99px; background: #19191e; padding: 8px 11px; color: #c3c0cc; font-size: 11px; cursor: pointer; }
+        .chip:hover { border-color: #6d55a4; color: #e4d8ff; }
+        .error { display: none; margin-top: 13px; border: 1px solid #6b3546; border-radius: 9px; background: #381e29; padding: 10px 12px; color: #ffb8cb; line-height: 1.5; }
+        .preview-column { display: flex; align-items: center; justify-content: center; min-width: 0; }
+        .preview-area { width: 100%; max-width: 480px; }
+        .preview-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 17px; }
+        .preview-title { font: 700 14px Manrope, sans-serif; }
+        .preview-status { display: inline-flex; align-items: center; gap: 6px; color: #8d8a97; font-size: 11px; }
+        .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #77737f; }
+        .status-dot.ready { background: #59d8a0; box-shadow: 0 0 9px #59d8a080; }
+        .device-stage {
+            display: grid;
+            min-height: 630px;
+            place-items: center;
+            overflow: hidden;
+            border: 1px solid #29282f;
+            border-radius: 19px;
+            background-color: #17171b;
+            background-image: radial-gradient(#303039 1px, transparent 1px);
+            background-size: 20px 20px;
+            padding: 28px 15px;
+        }
+        .phone {
+            width: 278px;
+            min-height: 558px;
+            overflow: hidden;
+            border: 7px solid #39383f;
+            border-radius: 35px;
+            background: #f7f5fb;
+            color: #24212e;
+            box-shadow: 0 26px 65px #0009, inset 0 0 0 1px #fff4;
+        }
+        .phone-inner { display: flex; min-height: 544px; flex-direction: column; padding: 0 19px 18px; }
+        .phone-top { display: flex; height: 37px; align-items: center; justify-content: center; }
+        .notch { width: 78px; height: 17px; border-radius: 20px; background: #25232a; }
+        .phone-appbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 0 20px; }
+        .app-title { font: 800 13px Manrope, sans-serif; }
+        .app-avatar { display: grid; width: 29px; height: 29px; place-items: center; border-radius: 50%; background: #ece5ff; color: #7652d2; font-size: 11px; font-weight: 700; }
+        .phone-content { flex: 1; padding-top: 23px; }
+        .phone-kicker { color: #8b67df; font-size: 9px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+        .phone-content h2 { margin: 8px 0 8px; color: #201d29; font: 800 25px/1.15 Manrope, sans-serif; letter-spacing: -.04em; }
+        .phone-subtitle { margin: 0 0 21px; color: #777381; font-size: 11px; line-height: 1.55; }
+        .phone-cards { display: grid; gap: 9px; margin-bottom: 19px; }
+        .phone-card { display: flex; min-height: 53px; align-items: center; gap: 10px; border: 1px solid #ece9f1; border-radius: 12px; background: white; padding: 9px; }
+        .card-icon { display: grid; width: 32px; height: 32px; flex: 0 0 32px; place-items: center; border-radius: 10px; background: #f0eaff; color: #7952ce; font-size: 12px; }
+        .card-copy { overflow: hidden; color: #484451; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+        .phone-action { width: 100%; min-height: 40px; border: 0; border-radius: 11px; background: linear-gradient(110deg, #8058df, #aa70e8); color: white; font-size: 11px; font-weight: 700; }
+        .phone-secondary { margin-top: 8px; border: 0; background: transparent; color: #7952ce; font-size: 10px; font-weight: 700; }
+        .tab-bar { display: flex; justify-content: space-around; border-top: 1px solid #ece9f1; padding-top: 12px; color: #8d8997; font-size: 9px; }
+        .tab-bar span:first-child { color: #8058df; font-weight: 700; }
+        .screen-tabs { display: flex; gap: 7px; overflow-x: auto; margin-top: 13px; padding: 0 0 3px; }
+        .screen-tab { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 8px; background: #1b1b20; padding: 8px 11px; color: #9c99a5; font-size: 11px; cursor: pointer; }
+        .screen-tab.selected { border-color: #7051b2; background: #2a2339; color: #dfd1ff; }
+        .toast { position: fixed; right: 24px; bottom: 24px; z-index: 3; border: 1px solid #45404f; border-radius: 10px; background: #24222a; padding: 12px 16px; color: #eeeaf5; box-shadow: 0 12px 40px #0006; }
+        .spinner { width: 13px; height: 13px; border: 2px solid #ffffff66; border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (max-width: 980px) {
+            .sidebar { width: 210px; flex-basis: 210px; }
+            .workspace { grid-template-columns: minmax(290px, .95fr) minmax(325px, 1.05fr); gap: 18px; padding-right: 20px; padding-left: 20px; }
+            .device-stage { min-height: 600px; }
+            .phone { transform: scale(.93); }
+        }
+        @media (max-width: 760px) {
+            .sidebar { display: none; }
+            .topbar { height: 58px; padding: 0 14px; }
+            .top-actions .button { min-height: 33px; padding: 0 10px; font-size: 12px; }
+            .workspace { grid-template-columns: 1fr; gap: 35px; padding: 27px 17px 40px; }
+            .build-column { max-width: none; padding-top: 0; }
+            h1 { font-size: 34px; }
+            .prompt-label { margin-top: 25px; }
+            .preview-column { justify-content: stretch; }
+            .preview-area { max-width: none; }
+            .device-stage { min-height: 610px; }
+        }
+        @media (max-width: 420px) {
+            .breadcrumbs { gap: 6px; font-size: 12px; }
+            .breadcrumbs .crumb-parent { display: none; }
+            .topbar { padding: 0 10px; }
+            .button { gap: 5px; }
+            .top-actions { gap: 6px; }
+            .device-stage { min-height: 585px; padding: 16px 7px; }
+            .phone { transform: scale(.91); }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <aside class="sidebar" aria-label="Workspace navigation">
+            <div class="brand-row">
+                <div class="brand-mark" aria-hidden="true">V</div>
+                <div class="brand-name">VIBELLO STUDIO</div>
+            </div>
+            <div class="workspace-label">Workspace</div>
+            <button class="new-project" id="newProjectButton" type="button"><span aria-hidden="true">＋</span> New app</button>
+            <div class="workspace-label">Your projects</div>
+            <button class="project-link active" id="projectLink" type="button"><span aria-hidden="true">▧</span><span id="projectLabel">Untitled app</span></button>
+            <div class="side-spacer"></div>
+            <div class="help-card"><strong>From idea to app</strong>Describe your idea and VIBELLO will turn it into a set of mobile screens.</div>
+        </aside>
+
+        <main class="main">
+            <header class="topbar">
+                <div class="breadcrumbs">
+                    <a class="back-link" href="index.html" aria-label="Back to VIBELLO home">← <span class="crumb-parent">VIBELLO</span></a>
+                    <span aria-hidden="true">/</span>
+                    <strong>App Builder</strong>
+                </div>
+                <div class="top-actions">
+                    <button class="button" id="saveButton" type="button" title="Save project in this browser">Save</button>
+                    <button class="button primary" id="exportButton" type="button" disabled>↓ Export</button>
+                </div>
+            </header>
+
+            <div class="workspace">
+                <section class="build-column" aria-labelledby="pageTitle">
+                    <div class="eyebrow">Your idea, in motion</div>
+                    <h1 id="pageTitle">What do you want to build?</h1>
+                    <p class="intro">Describe your app in plain language. VIBELLO will shape it into a mobile-ready concept you can explore and export.</p>
+
+                    <label class="prompt-label" for="appPrompt">
+                        <span>Describe your mobile app</span>
+                        <span id="charCount">0 / 2500</span>
+                    </label>
+                    <div class="prompt-wrap">
+                        <textarea id="appPrompt" maxlength="2500" placeholder="A fitness app that helps friends stay motivated with shared weekly goals, daily progress, and encouraging check-ins..."></textarea>
+                        <div class="prompt-footer">
+                            <span class="prompt-hint">Be specific about who it's for and what it should do.</span>
+                            <button class="button primary" id="generateButton" type="button"><span aria-hidden="true">✦</span> Generate</button>
+                        </div>
+                    </div>
+                    <div class="error" id="errorMessage" role="alert"></div>
+
+                    <div class="examples">
+                        <div class="examples-title">Need a starting point?</div>
+                        <div class="chips">
+                            <button class="chip" type="button" data-prompt="A meal planning app for busy families with weekly recipes, shared grocery lists, and dietary preferences.">Family meal planner</button>
+                            <button class="chip" type="button" data-prompt="A travel journal for solo travelers to map their trips, save memories, and find local recommendations.">Travel journal</button>
+                            <button class="chip" type="button" data-prompt="A community marketplace for local makers to list handmade goods, chat with customers, and manage orders.">Maker marketplace</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="preview-column" aria-label="App preview">
+                    <div class="preview-area">
+                        <div class="preview-heading">
+                            <div class="preview-title">Live preview</div>
+                            <div class="preview-status"><span class="status-dot" id="statusDot"></span><span id="statusText">Waiting for your idea</span></div>
+                        </div>
+                        <div class="device-stage">
+                            <div class="phone" aria-label="Mobile app screen preview">
+                                <div class="phone-inner">
+                                    <div class="phone-top"><div class="notch"></div></div>
+                                    <div class="phone-appbar"><span class="app-title" id="phoneAppName">YOUR APP</span><span class="app-avatar">Y</span></div>
+                                    <div class="phone-content">
+                                        <div class="phone-kicker" id="phoneKicker">APP PREVIEW</div>
+                                        <h2 id="phoneTitle">Your idea<br>starts here.</h2>
+                                        <p class="phone-subtitle" id="phoneSubtitle">Describe your app and generate a first set of screens to see your concept come to life.</p>
+                                        <div class="phone-cards" id="phoneCards">
+                                            <div class="phone-card"><div class="card-icon">✦</div><div class="card-copy">A clear idea becomes a great first screen</div></div>
+                                            <div class="phone-card"><div class="card-icon">◈</div><div class="card-copy">Explore each screen in your app</div></div>
+                                            <div class="phone-card"><div class="card-icon">↗</div><div class="card-copy">Save your concept and keep building</div></div>
+                                        </div>
+                                        <button class="phone-action" id="phoneAction" type="button">Build your app</button>
+                                        <button class="phone-secondary" id="phoneSecondary" type="button" hidden>Learn more</button>
+                                    </div>
+                                    <div class="tab-bar"><span>Home</span><span>Explore</span><span>Saved</span><span>Profile</span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="screen-tabs" id="screenTabs" aria-label="Generated app screens" hidden></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <div class="toast" id="toast" role="status" hidden></div>
+
+    <script>
+        const STORAGE_KEY = "vibello-studio-project";
+        const promptInput = document.getElementById("appPrompt");
+        const generateButton = document.getElementById("generateButton");
+        const exportButton = document.getElementById("exportButton");
+        const errorMessage = document.getElementById("errorMessage");
+        const screenTabs = document.getElementById("screenTabs");
+        const appState = { prompt: "", result: null, activeScreen: 0 };
+        let toastTimer;
+
+        function escapeText(value) {
+            return String(value).replace(/[&<>"']/g, (character) => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+            })[character]);
+        }
+
+        function setLoading(isLoading) {
+            generateButton.disabled = isLoading;
+            generateButton.innerHTML = isLoading
+                ? '<span class="spinner" aria-hidden="true"></span> Creating...'
+                : '<span aria-hidden="true">✦</span> Generate';
+            document.getElementById("statusText").textContent = isLoading ? "Generating screens..." : "Waiting for your idea";
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.hidden = false;
+            window.clearTimeout(toastTimer);
+            toastTimer = window.setTimeout(() => { toast.hidden = true; }, 2500);
+        }
+
+        function renderScreen(index) {
+            if (!appState.result) return;
+            const screen = appState.result.screens[index];
+            appState.activeScreen = index;
+            document.getElementById("phoneAppName").textContent = appState.result.appName.toUpperCase();
+            document.querySelector(".app-avatar").textContent = appState.result.appName.trim().charAt(0).toUpperCase() || "A";
+            document.getElementById("phoneKicker").textContent = screen.name.toUpperCase();
+            document.getElementById("phoneTitle").textContent = screen.title;
+            document.getElementById("phoneSubtitle").textContent = screen.subtitle || appState.result.description;
+            const items = screen.items.length ? screen.items : ["A thoughtful first step", "Everything you need in one place"];
+            document.getElementById("phoneCards").innerHTML = items.map((item, itemIndex) =>
+                `<div class="phone-card"><div class="card-icon">${["✦", "◈", "↗", "◎", "＋"][itemIndex % 5]}</div><div class="card-copy">${escapeText(item)}</div></div>`
+            ).join("");
+            document.getElementById("phoneAction").textContent = screen.primaryAction;
+            const secondary = document.getElementById("phoneSecondary");
+            secondary.hidden = !screen.secondaryAction;
+            secondary.textContent = screen.secondaryAction;
+            screenTabs.querySelectorAll(".screen-tab").forEach((tab, tabIndex) => {
+                tab.classList.toggle("selected", tabIndex === index);
+                tab.setAttribute("aria-current", tabIndex === index ? "page" : "false");
+            });
+        }
+
+        function renderResult(result) {
+            appState.result = result;
+            appState.activeScreen = 0;
+            document.getElementById("projectLabel").textContent = result.appName;
+            document.getElementById("statusText").textContent = `${result.screens.length} screens generated`;
+            document.getElementById("statusDot").classList.add("ready");
+            screenTabs.hidden = false;
+            screenTabs.innerHTML = result.screens.map((screen, index) =>
+                `<button class="screen-tab${index === 0 ? " selected" : ""}" type="button" aria-current="${index === 0 ? "page" : "false"}">${escapeText(screen.name)}</button>`
+            ).join("");
+            screenTabs.querySelectorAll(".screen-tab").forEach((tab, index) => {
+                tab.addEventListener("click", () => renderScreen(index));
+            });
+            exportButton.disabled = false;
+            renderScreen(0);
+        }
+
+        async function generateApp() {
+            const prompt = promptInput.value.trim();
+            errorMessage.style.display = "none";
+            if (!prompt) {
+                errorMessage.textContent = "Add a short description of your app first.";
+                errorMessage.style.display = "block";
+                promptInput.focus();
+                return;
+            }
+            appState.prompt = prompt;
+            setLoading(true);
+            try {
+                const response = await fetch("/api/generate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ prompt }),
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || "App generation failed. Please try again.");
+                if (!Array.isArray(data.screens) || !data.screens.length) {
+                    throw new Error("The generated app did not include any screens. Please try again.");
+                }
+                renderResult(data);
+            } catch (error) {
+                errorMessage.textContent = error.message || "Could not generate your app. Please try again.";
+                errorMessage.style.display = "block";
+                document.getElementById("statusText").textContent = "Generation failed";
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        document.getElementById("charCount").textContent = `${promptInput.value.length} / 2500`;
+        promptInput.addEventListener("input", () => {
+            document.getElementById("charCount").textContent = `${promptInput.value.length} / 2500`;
+        });
+        generateButton.addEventListener("click", generateApp);
+        promptInput.addEventListener("keydown", (event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key === "Enter") generateApp();
+        });
+        document.querySelectorAll("[data-prompt]").forEach((chip) => {
+            chip.addEventListener("click", () => {
+                promptInput.value = chip.dataset.prompt;
+                promptInput.dispatchEvent(new Event("input"));
+                promptInput.focus();
+            });
+        });
+        document.getElementById("newProjectButton").addEventListener("click", () => {
+            appState.prompt = "";
+            appState.result = null;
+            promptInput.value = "";
+            promptInput.dispatchEvent(new Event("input"));
+            document.getElementById("projectLabel").textContent = "Untitled app";
+            document.getElementById("phoneAppName").textContent = "YOUR APP";
+            document.getElementById("phoneKicker").textContent = "APP PREVIEW";
+            document.getElementById("phoneTitle").textContent = "Your idea starts here.";
+            document.getElementById("phoneSubtitle").textContent = "Describe your app and generate a first set of screens to see your concept come to life.";
+            document.getElementById("phoneCards").innerHTML = '<div class="phone-card"><div class="card-icon">✦</div><div class="card-copy">A clear idea becomes a great first screen</div></div><div class="phone-card"><div class="card-icon">◈</div><div class="card-copy">Explore each screen in your app</div></div><div class="phone-card"><div class="card-icon">↗</div><div class="card-copy">Save your concept and keep building</div></div>';
+            document.getElementById("phoneAction").textContent = "Build your app";
+            document.getElementById("phoneSecondary").hidden = true;
+            document.getElementById("statusText").textContent = "Waiting for your idea";
+            document.getElementById("statusDot").classList.remove("ready");
+            screenTabs.hidden = true;
+            exportButton.disabled = true;
+            errorMessage.style.display = "none";
+        });
+        document.getElementById("saveButton").addEventListener("click", () => {
+            if (!appState.result) {
+                showToast("Generate an app before saving your project.");
+                return;
+            }
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    prompt: appState.prompt,
+                    result: appState.result,
+                    savedAt: new Date().toISOString(),
+                }));
+                showToast("Project saved in this browser.");
+            } catch (error) {
+                errorMessage.textContent = "This browser could not save the project. Check available local storage and try again.";
+                errorMessage.style.display = "block";
+            }
+        });
+        document.getElementById("projectLink").addEventListener("click", () => {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+                if (!saved?.result) {
+                    showToast("No saved project in this browser yet.");
+                    return;
+                }
+                promptInput.value = saved.prompt || "";
+                promptInput.dispatchEvent(new Event("input"));
+                appState.prompt = saved.prompt || "";
+                renderResult(saved.result);
+                showToast("Saved project loaded.");
+            } catch (error) {
+                errorMessage.textContent = "The saved project could not be loaded. It may be damaged or unavailable.";
+                errorMessage.style.display = "block";
+            }
+        });
+        exportButton.addEventListener("click", () => {
+            if (!appState.result) return;
+            const file = new Blob([JSON.stringify({ prompt: appState.prompt, ...appState.result }, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(file);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `${appState.result.appName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "vibello-app"}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+        });
+
+        try {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+            if (saved?.result) {
+                promptInput.value = saved.prompt || "";
+                promptInput.dispatchEvent(new Event("input"));
+                appState.prompt = saved.prompt || "";
+                renderResult(saved.result);
+            }
+        } catch (error) {
+            console.error("Could not restore the saved VIBELLO project:", error);
+        }
+    </script>
+</body>
+</html>
