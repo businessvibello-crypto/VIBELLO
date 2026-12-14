@@ -1,0 +1,20 @@
+AI training means teaching a model patterns, not storing every fact.
+
+Training starts with a huge collection of varied examples.
+The model may learn from text, images, audio, or other signals.
+
+Text is cleaned and split into small pieces called tokens.
+
+The neural network converts these patterns into adjustable numbers called weights.
+
+The model makes a prediction from the input it receives.
+
+An error score tells the system how far the guess was from the correct answer.
+
+Training repeats this prediction, measurement, and update cycle with millions or billions of examples.
+
+At first, answers are random. Training gradually improves general patterns.
+
+After training, teams test behavior, reduce harmful outputs, and check unseen examples.
+
+The result is a trained model: no human brain, but a powerful pattern engine.
